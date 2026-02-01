@@ -86,8 +86,8 @@ class Environment:
         captured_by = self._check_capture()
         if captured_by is not None:
             rewards = [self.cfg.capture_reward] * self.cfg.n_hunters
-            # plus optional step penalty (your choice). Keep it simple:
-            rewards = [r + self.cfg.step_penalty for r in rewards]
+            # plus optional step penalty (your choice). Keep it simple: (^_^Ali^_^: I comment it out for now)
+            # rewards = [r + self.cfg.step_penalty for r in rewards]
 
             self.done = True
             self.info = {"capture": True, "captured_by": captured_by, "step": self.step_count}
@@ -101,7 +101,7 @@ class Environment:
         captured_by = self._check_capture()
         if captured_by is not None:
             rewards = [self.cfg.capture_reward] * self.cfg.n_hunters
-            rewards = [r + self.cfg.step_penalty for r in rewards]
+            # rewards = [r + self.cfg.step_penalty for r in rewards]
 
             self.done = True
             self.info = {"capture": True, "captured_by": captured_by, "step": self.step_count}
