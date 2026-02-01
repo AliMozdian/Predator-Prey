@@ -67,6 +67,7 @@ def train_qlearning(env: Environment, episodes: int = 5000, seed_offset: int = 0
 
 
 def evaluate_greedy(env: Environment, agents: List[QAgent], episodes: int = 300) -> TrainStats:
+    """This function evaluates the learned Q-learning agents using a purely greedy policy (ε = 0) and reports performance metrics."""
     successes = 0
     steps_success = []
     rewards = []

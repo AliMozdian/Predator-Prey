@@ -3,86 +3,48 @@
 from utils.constants import EnvConfig
 from env.environment import Environment
 
+# Phase 2
 from agents.random_agent import RandomAgent
 from agents.greedy_agent import GreedyAgent
 from experiments.evaluate_baselines import evaluate
 
-# Optional: keep Phase 1 rendering demo
-RUN_RENDER_DEMO = False
+# Phase 3
+from experiments.train_qlearning import train_qlearning, evaluate_greedy
 
-def phase2_baselines():
-    cfg = EnvConfig(
-        width=8,
-        height=8,
-        n_hunters=2,
-        max_steps=80,
-        torus=False,
-        prey_policy="random",
-    )
+RUN_PHASE = 3  # set to 2 or 3
 
-    # Important: for evaluation fairness, keep env seed fixed OR vary seed per episode.
-    # We'll keep fixed seed for repeatability.
-    env = Environment(cfg, seed=42)
-
+def run_phase2():
+    cfg = EnvConfig(width=8, height=8, n_hunters=2, max_steps=80, torus=False, prey_policy="random")
     episodes = 300
 
-    random_agents = [RandomAgent(seed=1), RandomAgent(seed=2)]
-    greedy_agents = [GreedyAgent(), GreedyAgent()]
-
-    r1 = evaluate(env, random_agents, name="Random", episodes=episodes)
-
-    # Re-create env so second evaluation starts clean (same seed behavior)
     env = Environment(cfg, seed=42)
-    r2 = evaluate(env, greedy_agents, name="Greedy", episodes=episodes)
+    r1 = evaluate(env, [RandomAgent(seed=1), RandomAgent(seed=2)], name="Random", episodes=episodes)
+
+    env = Environment(cfg, seed=42)
+    r2 = evaluate(env, [GreedyAgent(), GreedyAgent()], name="Greedy", episodes=episodes)
 
     print("=== Phase 2 Results ===")
     for r in [r1, r2]:
-        print(
-            f"{r.name:>8} | episodes={r.episodes} | "
-            f"success_rate={r.success_rate:.3f} | "
-            f"avg_steps_success={r.avg_steps_success:.2f} | "
-            f"avg_reward={r.avg_reward:.2f}"
-        )
+        print(f"{r.name:>8} | episodes={r.episodes} | success_rate={r.success_rate:.3f} | avg_steps_success={r.avg_steps_success:.2f} | avg_reward={r.avg_reward:.2f}")
 
-def phase1_render_demo():
-    from render.pygame_render import PygameRenderer
-    import random
-    from utils.constants import ACTIONS
-
+def run_phase3():
     cfg = EnvConfig(width=8, height=8, n_hunters=2, max_steps=80, torus=False, prey_policy="random")
+
+    # Train
     env = Environment(cfg, seed=42)
+    agents = train_qlearning(env, episodes=5000)
 
-    obs = env.reset()
-    renderer = PygameRenderer(width=env.cfg.width, height=env.cfg.height, title="Predator–Prey (Phase 1)")
+    # Evaluate greedy policy (epsilon=0)
+    env = Environment(cfg, seed=999)  # different seed for evaluation
+    stats = evaluate_greedy(env, agents, episodes=300)
 
-    running = True
-    done = False
-    while running:
-        running = renderer.handle_events()
-        if not running:
-            break
-
-        hunter_actions = [random.choice(ACTIONS) for _ in range(env.cfg.n_hunters)]
-        obs, rewards, done, info = env.step(hunter_actions)
-
-        info_text = ""
-        if done:
-            info_text = str(info)
-
-        renderer.draw(obs["hunters"], obs["prey"], obs["step"], info_text=info_text)
-
-        if done:
-            for _ in range(20):
-                if not renderer.handle_events():
-                    running = False
-                    break
-                renderer.clock.tick(renderer.cfg.fps)
-            break
-
-    renderer.close()
+    print("\n=== Phase 3 Q-Learning Evaluation (Greedy) ===")
+    print(f"episodes={stats.episodes} | success_rate={stats.success_rate:.3f} | avg_steps_success={stats.avg_steps_success:.2f} | avg_reward={stats.avg_reward:.2f}")
 
 if __name__ == "__main__":
-    if RUN_RENDER_DEMO:
-        phase1_render_demo()
+    if RUN_PHASE == 2:
+        run_phase2()
+    elif RUN_PHASE == 3:
+        run_phase3()
     else:
-        phase2_baselines()
+        raise ValueError("Set RUN_PHASE to 2 or 3")
