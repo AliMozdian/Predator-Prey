@@ -1,45 +1,77 @@
 # predator_prey_rl/main.py
 
-import random
-
-from utils.constants import EnvConfig, ACTIONS
+from utils.constants import EnvConfig
 from env.environment import Environment
-from render.pygame_render import PygameRenderer
 
+from agents.random_agent import RandomAgent
+from agents.greedy_agent import GreedyAgent
+from experiments.evaluate_baselines import evaluate
 
-def run_episode_with_pygame(env: Environment) -> None:
+# Optional: keep Phase 1 rendering demo
+RUN_RENDER_DEMO = False
+
+def phase2_baselines():
+    cfg = EnvConfig(
+        width=8,
+        height=8,
+        n_hunters=2,
+        max_steps=80,
+        torus=False,
+        prey_policy="random",
+    )
+
+    # Important: for evaluation fairness, keep env seed fixed OR vary seed per episode.
+    # We'll keep fixed seed for repeatability.
+    env = Environment(cfg, seed=42)
+
+    episodes = 300
+
+    random_agents = [RandomAgent(seed=1), RandomAgent(seed=2)]
+    greedy_agents = [GreedyAgent(), GreedyAgent()]
+
+    r1 = evaluate(env, random_agents, name="Random", episodes=episodes)
+
+    # Re-create env so second evaluation starts clean (same seed behavior)
+    env = Environment(cfg, seed=42)
+    r2 = evaluate(env, greedy_agents, name="Greedy", episodes=episodes)
+
+    print("=== Phase 2 Results ===")
+    for r in [r1, r2]:
+        print(
+            f"{r.name:>8} | episodes={r.episodes} | "
+            f"success_rate={r.success_rate:.3f} | "
+            f"avg_steps_success={r.avg_steps_success:.2f} | "
+            f"avg_reward={r.avg_reward:.2f}"
+        )
+
+def phase1_render_demo():
+    from render.pygame_render import PygameRenderer
+    import random
+    from utils.constants import ACTIONS
+
+    cfg = EnvConfig(width=8, height=8, n_hunters=2, max_steps=80, torus=False, prey_policy="random")
+    env = Environment(cfg, seed=42)
+
     obs = env.reset()
-
     renderer = PygameRenderer(width=env.cfg.width, height=env.cfg.height, title="Predator–Prey (Phase 1)")
-    running = True
 
+    running = True
+    done = False
     while running:
         running = renderer.handle_events()
         if not running:
             break
 
-        # Random hunters (Phase 1 is only environment + render)
         hunter_actions = [random.choice(ACTIONS) for _ in range(env.cfg.n_hunters)]
-
         obs, rewards, done, info = env.step(hunter_actions)
 
         info_text = ""
         if done:
-            if info.get("capture"):
-                info_text = f"CAPTURED by hunter {info.get('captured_by')}  | rewards={rewards}"
-            elif info.get("timeout"):
-                info_text = f"TIMEOUT | rewards={rewards}"
+            info_text = str(info)
 
-        renderer.draw(
-            hunters=obs["hunters"],
-            prey=obs["prey"],
-            step=obs["step"],
-            info_text=info_text,
-        )
+        renderer.draw(obs["hunters"], obs["prey"], obs["step"], info_text=info_text)
 
         if done:
-            # Pause briefly at end so you can see the final state
-            # (still exits cleanly with ESC or window close)
             for _ in range(20):
                 if not renderer.handle_events():
                     running = False
@@ -49,15 +81,8 @@ def run_episode_with_pygame(env: Environment) -> None:
 
     renderer.close()
 
-
 if __name__ == "__main__":
-    cfg = EnvConfig(
-        width=8,
-        height=8,
-        n_hunters=2,
-        max_steps=80,
-        torus=False,
-        prey_policy="random",
-    )
-    env = Environment(cfg, seed=42)
-    run_episode_with_pygame(env)
+    if RUN_RENDER_DEMO:
+        phase1_render_demo()
+    else:
+        phase2_baselines()
