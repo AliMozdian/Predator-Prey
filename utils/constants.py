@@ -28,12 +28,15 @@ class EnvConfig:
     n_hunters: int = 2
     max_steps: int = 100
 
-    # Phase 1: use hard walls (toroidal will come later)
+    # Boundary type
     torus: bool = False
 
-    # Prey behavior (Phase 1: random)
-    prey_policy: str = "random"  # later: "flee"
+    # Prey behavior: "random" or "flee"
+    prey_policy: str = "random"
 
-    # Rewards (Phase 1: keep simple)
+    # Reward mode: "cooperative" or "selfish"
+    reward_mode: str = "cooperative"
+
+    # Rewards
     step_penalty: float = -0.01
     capture_reward: float = 1.0
