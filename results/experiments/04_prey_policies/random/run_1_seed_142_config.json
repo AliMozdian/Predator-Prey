@@ -13,10 +13,10 @@
   "eval_metrics": {
     "episodes": 300,
     "success_rate": 1.0,
-    "avg_steps_success": 4.42,
-    "avg_reward": 1.9316,
+    "avg_steps_success": 4.4,
+    "avg_reward": 1.9319999999999997,
     "success_count": 300
   },
-  "timestamp": "2026-02-05T21:44:12.530820",
+  "timestamp": "2026-02-05T22:28:54.712573",
   "seed": 142
 }
