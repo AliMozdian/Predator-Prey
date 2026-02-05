@@ -19,9 +19,27 @@ def load_scenario_results(scenario_path: str) -> List[ExperimentResult]:
         print(f"Warning: Scenario path does not exist: {scenario_path}")
         return results
     
+    # Find all base result files (not _config.json or _metrics.json)
+    seen_base_files = set()
+    
     for filename in os.listdir(scenario_path):
+        # Skip summary and non-result files
+        if filename == "summary.json" or not filename.endswith(".json"):
+            continue
+        
+        # Skip the _config and _metrics files, we only want base files
+        if filename.endswith("_config.json") or filename.endswith("_metrics.json"):
+            continue
+        
+        # This is a base file like "run_0_seed_42.json"
         if filename.startswith("run_") and filename.endswith(".json"):
             filepath = os.path.join(scenario_path, filename)
+            
+            # Avoid loading the same file twice
+            if filepath in seen_base_files:
+                continue
+            seen_base_files.add(filepath)
+            
             try:
                 result = ExperimentResult.load(filepath)
                 results.append(result)
@@ -170,7 +188,15 @@ def generate_report(base_dir: str, output_file: str = "results/analysis_report.t
     scenarios = []
     if os.path.exists(base_dir):
         for root, dirs, files in os.walk(base_dir):
-            if any(f.startswith("run_") and f.endswith(".json") for f in files):
+            # Check if this directory has result files
+            has_results = any(
+                f.startswith("run_") and f.endswith(".json") and 
+                not f.endswith("_config.json") and 
+                not f.endswith("_metrics.json")
+                for f in files
+            )
+            
+            if has_results:
                 rel_path = os.path.relpath(root, base_dir)
                 scenarios.append(rel_path)
     
@@ -178,6 +204,11 @@ def generate_report(base_dir: str, output_file: str = "results/analysis_report.t
         report_lines.append("No experiment results found!")
         report = "\n".join(report_lines)
         print(report)
+        
+        # Still save the report
+        os.makedirs(os.path.dirname(output_file) if os.path.dirname(output_file) else ".", exist_ok=True)
+        with open(output_file, 'w') as f:
+            f.write(report)
         return
     
     # Analyze each scenario
@@ -214,7 +245,7 @@ def generate_report(base_dir: str, output_file: str = "results/analysis_report.t
     # Write and print report
     report = "\n".join(report_lines)
     
-    os.makedirs(os.path.dirname(output_file), exist_ok=True)
+    os.makedirs(os.path.dirname(output_file) if os.path.dirname(output_file) else ".", exist_ok=True)
     with open(output_file, 'w') as f:
         f.write(report)
     
@@ -232,7 +263,7 @@ def export_to_csv(scenario_path: str, output_file: str):
     
     import csv
     
-    os.makedirs(os.path.dirname(output_file), exist_ok=True)
+    os.makedirs(os.path.dirname(output_file) if os.path.dirname(output_file) else ".", exist_ok=True)
     
     with open(output_file, 'w', newline='') as f:
         writer = csv.writer(f)
