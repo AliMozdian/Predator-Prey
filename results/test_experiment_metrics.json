@@ -1,0 +1,710 @@
+{
+  "episode_metrics": [
+    {
+      "episode": 0,
+      "success": true,
+      "steps": 6,
+      "total_reward": 1.9,
+      "captured_by": 0
+    },
+    {
+      "episode": 1,
+      "success": true,
+      "steps": 13,
+      "total_reward": 1.76,
+      "captured_by": 1
+    },
+    {
+      "episode": 2,
+      "success": true,
+      "steps": 20,
+      "total_reward": 1.6199999999999999,
+      "captured_by": 0
+    },
+    {
+      "episode": 3,
+      "success": true,
+      "steps": 2,
+      "total_reward": 1.98,
+      "captured_by": 1
+    },
+    {
+      "episode": 4,
+      "success": true,
+      "steps": 8,
+      "total_reward": 1.8599999999999999,
+      "captured_by": 0
+    },
+    {
+      "episode": 5,
+      "success": true,
+      "steps": 44,
+      "total_reward": 1.1399999999999997,
+      "captured_by": 1
+    },
+    {
+      "episode": 6,
+      "success": false,
+      "steps": 50,
+      "total_reward": -1.0000000000000004,
+      "captured_by": null
+    },
+    {
+      "episode": 7,
+      "success": true,
+      "steps": 5,
+      "total_reward": 1.92,
+      "captured_by": 1
+    },
+    {
+      "episode": 8,
+      "success": true,
+      "steps": 1,
+      "total_reward": 2.0,
+      "captured_by": 0
+    },
+    {
+      "episode": 9,
+      "success": true,
+      "steps": 41,
+      "total_reward": 1.1999999999999997,
+      "captured_by": 0
+    },
+    {
+      "episode": 10,
+      "success": true,
+      "steps": 5,
+      "total_reward": 1.92,
+      "captured_by": 0
+    },
+    {
+      "episode": 11,
+      "success": true,
+      "steps": 6,
+      "total_reward": 1.9,
+      "captured_by": 0
+    },
+    {
+      "episode": 12,
+      "success": true,
+      "steps": 2,
+      "total_reward": 1.98,
+      "captured_by": 0
+    },
+    {
+      "episode": 13,
+      "success": true,
+      "steps": 14,
+      "total_reward": 1.74,
+      "captured_by": 1
+    },
+    {
+      "episode": 14,
+      "success": true,
+      "steps": 1,
+      "total_reward": 2.0,
+      "captured_by": 0
+    },
+    {
+      "episode": 15,
+      "success": true,
+      "steps": 32,
+      "total_reward": 1.38,
+      "captured_by": 1
+    },
+    {
+      "episode": 16,
+      "success": true,
+      "steps": 2,
+      "total_reward": 1.98,
+      "captured_by": 0
+    },
+    {
+      "episode": 17,
+      "success": true,
+      "steps": 50,
+      "total_reward": 1.0199999999999996,
+      "captured_by": 1
+    },
+    {
+      "episode": 18,
+      "success": true,
+      "steps": 1,
+      "total_reward": 2.0,
+      "captured_by": 0
+    },
+    {
+      "episode": 19,
+      "success": true,
+      "steps": 36,
+      "total_reward": 1.2999999999999998,
+      "captured_by": 1
+    },
+    {
+      "episode": 20,
+      "success": true,
+      "steps": 49,
+      "total_reward": 1.0399999999999996,
+      "captured_by": 1
+    },
+    {
+      "episode": 21,
+      "success": true,
+      "steps": 7,
+      "total_reward": 1.88,
+      "captured_by": 0
+    },
+    {
+      "episode": 22,
+      "success": true,
+      "steps": 5,
+      "total_reward": 1.92,
+      "captured_by": 0
+    },
+    {
+      "episode": 23,
+      "success": true,
+      "steps": 20,
+      "total_reward": 1.6199999999999999,
+      "captured_by": 0
+    },
+    {
+      "episode": 24,
+      "success": true,
+      "steps": 8,
+      "total_reward": 1.8599999999999999,
+      "captured_by": 0
+    },
+    {
+      "episode": 25,
+      "success": true,
+      "steps": 2,
+      "total_reward": 1.98,
+      "captured_by": 1
+    },
+    {
+      "episode": 26,
+      "success": true,
+      "steps": 5,
+      "total_reward": 1.92,
+      "captured_by": 0
+    },
+    {
+      "episode": 27,
+      "success": true,
+      "steps": 1,
+      "total_reward": 2.0,
+      "captured_by": 0
+    },
+    {
+      "episode": 28,
+      "success": true,
+      "steps": 22,
+      "total_reward": 1.5799999999999998,
+      "captured_by": 0
+    },
+    {
+      "episode": 29,
+      "success": true,
+      "steps": 3,
+      "total_reward": 1.96,
+      "captured_by": 0
+    },
+    {
+      "episode": 30,
+      "success": true,
+      "steps": 21,
+      "total_reward": 1.5999999999999999,
+      "captured_by": 0
+    },
+    {
+      "episode": 31,
+      "success": true,
+      "steps": 3,
+      "total_reward": 1.96,
+      "captured_by": 0
+    },
+    {
+      "episode": 32,
+      "success": true,
+      "steps": 6,
+      "total_reward": 1.9,
+      "captured_by": 0
+    },
+    {
+      "episode": 33,
+      "success": true,
+      "steps": 9,
+      "total_reward": 1.84,
+      "captured_by": 1
+    },
+    {
+      "episode": 34,
+      "success": true,
+      "steps": 29,
+      "total_reward": 1.44,
+      "captured_by": 1
+    },
+    {
+      "episode": 35,
+      "success": true,
+      "steps": 16,
+      "total_reward": 1.7,
+      "captured_by": 0
+    },
+    {
+      "episode": 36,
+      "success": true,
+      "steps": 15,
+      "total_reward": 1.72,
+      "captured_by": 0
+    },
+    {
+      "episode": 37,
+      "success": true,
+      "steps": 1,
+      "total_reward": 2.0,
+      "captured_by": 0
+    },
+    {
+      "episode": 38,
+      "success": true,
+      "steps": 1,
+      "total_reward": 2.0,
+      "captured_by": 1
+    },
+    {
+      "episode": 39,
+      "success": true,
+      "steps": 10,
+      "total_reward": 1.82,
+      "captured_by": 0
+    },
+    {
+      "episode": 40,
+      "success": true,
+      "steps": 3,
+      "total_reward": 1.96,
+      "captured_by": 0
+    },
+    {
+      "episode": 41,
+      "success": true,
+      "steps": 1,
+      "total_reward": 2.0,
+      "captured_by": 1
+    },
+    {
+      "episode": 42,
+      "success": true,
+      "steps": 3,
+      "total_reward": 1.96,
+      "captured_by": 0
+    },
+    {
+      "episode": 43,
+      "success": true,
+      "steps": 15,
+      "total_reward": 1.72,
+      "captured_by": 1
+    },
+    {
+      "episode": 44,
+      "success": true,
+      "steps": 5,
+      "total_reward": 1.92,
+      "captured_by": 1
+    },
+    {
+      "episode": 45,
+      "success": true,
+      "steps": 13,
+      "total_reward": 1.76,
+      "captured_by": 0
+    },
+    {
+      "episode": 46,
+      "success": true,
+      "steps": 5,
+      "total_reward": 1.92,
+      "captured_by": 0
+    },
+    {
+      "episode": 47,
+      "success": true,
+      "steps": 10,
+      "total_reward": 1.82,
+      "captured_by": 1
+    },
+    {
+      "episode": 48,
+      "success": true,
+      "steps": 19,
+      "total_reward": 1.64,
+      "captured_by": 0
+    },
+    {
+      "episode": 49,
+      "success": true,
+      "steps": 12,
+      "total_reward": 1.78,
+      "captured_by": 1
+    },
+    {
+      "episode": 50,
+      "success": true,
+      "steps": 11,
+      "total_reward": 1.8,
+      "captured_by": 0
+    },
+    {
+      "episode": 51,
+      "success": true,
+      "steps": 17,
+      "total_reward": 1.68,
+      "captured_by": 0
+    },
+    {
+      "episode": 52,
+      "success": true,
+      "steps": 6,
+      "total_reward": 1.9,
+      "captured_by": 0
+    },
+    {
+      "episode": 53,
+      "success": true,
+      "steps": 3,
+      "total_reward": 1.96,
+      "captured_by": 0
+    },
+    {
+      "episode": 54,
+      "success": true,
+      "steps": 6,
+      "total_reward": 1.9,
+      "captured_by": 0
+    },
+    {
+      "episode": 55,
+      "success": true,
+      "steps": 5,
+      "total_reward": 1.92,
+      "captured_by": 1
+    },
+    {
+      "episode": 56,
+      "success": true,
+      "steps": 1,
+      "total_reward": 2.0,
+      "captured_by": 0
+    },
+    {
+      "episode": 57,
+      "success": true,
+      "steps": 4,
+      "total_reward": 1.94,
+      "captured_by": 1
+    },
+    {
+      "episode": 58,
+      "success": true,
+      "steps": 4,
+      "total_reward": 1.94,
+      "captured_by": 1
+    },
+    {
+      "episode": 59,
+      "success": true,
+      "steps": 7,
+      "total_reward": 1.88,
+      "captured_by": 0
+    },
+    {
+      "episode": 60,
+      "success": true,
+      "steps": 4,
+      "total_reward": 1.94,
+      "captured_by": 0
+    },
+    {
+      "episode": 61,
+      "success": true,
+      "steps": 32,
+      "total_reward": 1.38,
+      "captured_by": 1
+    },
+    {
+      "episode": 62,
+      "success": true,
+      "steps": 29,
+      "total_reward": 1.44,
+      "captured_by": 0
+    },
+    {
+      "episode": 63,
+      "success": true,
+      "steps": 6,
+      "total_reward": 1.9,
+      "captured_by": 0
+    },
+    {
+      "episode": 64,
+      "success": true,
+      "steps": 21,
+      "total_reward": 1.5999999999999999,
+      "captured_by": 1
+    },
+    {
+      "episode": 65,
+      "success": true,
+      "steps": 5,
+      "total_reward": 1.92,
+      "captured_by": 0
+    },
+    {
+      "episode": 66,
+      "success": true,
+      "steps": 13,
+      "total_reward": 1.76,
+      "captured_by": 0
+    },
+    {
+      "episode": 67,
+      "success": true,
+      "steps": 11,
+      "total_reward": 1.8,
+      "captured_by": 0
+    },
+    {
+      "episode": 68,
+      "success": false,
+      "steps": 50,
+      "total_reward": -1.0000000000000004,
+      "captured_by": null
+    },
+    {
+      "episode": 69,
+      "success": true,
+      "steps": 7,
+      "total_reward": 1.88,
+      "captured_by": 0
+    },
+    {
+      "episode": 70,
+      "success": true,
+      "steps": 9,
+      "total_reward": 1.84,
+      "captured_by": 0
+    },
+    {
+      "episode": 71,
+      "success": true,
+      "steps": 4,
+      "total_reward": 1.94,
+      "captured_by": 0
+    },
+    {
+      "episode": 72,
+      "success": true,
+      "steps": 5,
+      "total_reward": 1.92,
+      "captured_by": 1
+    },
+    {
+      "episode": 73,
+      "success": true,
+      "steps": 32,
+      "total_reward": 1.38,
+      "captured_by": 1
+    },
+    {
+      "episode": 74,
+      "success": true,
+      "steps": 7,
+      "total_reward": 1.88,
+      "captured_by": 0
+    },
+    {
+      "episode": 75,
+      "success": true,
+      "steps": 2,
+      "total_reward": 1.98,
+      "captured_by": 0
+    },
+    {
+      "episode": 76,
+      "success": true,
+      "steps": 15,
+      "total_reward": 1.72,
+      "captured_by": 0
+    },
+    {
+      "episode": 77,
+      "success": true,
+      "steps": 1,
+      "total_reward": 2.0,
+      "captured_by": 0
+    },
+    {
+      "episode": 78,
+      "success": true,
+      "steps": 17,
+      "total_reward": 1.68,
+      "captured_by": 0
+    },
+    {
+      "episode": 79,
+      "success": false,
+      "steps": 50,
+      "total_reward": -1.0000000000000004,
+      "captured_by": null
+    },
+    {
+      "episode": 80,
+      "success": true,
+      "steps": 1,
+      "total_reward": 2.0,
+      "captured_by": 0
+    },
+    {
+      "episode": 81,
+      "success": true,
+      "steps": 5,
+      "total_reward": 1.92,
+      "captured_by": 0
+    },
+    {
+      "episode": 82,
+      "success": true,
+      "steps": 17,
+      "total_reward": 1.68,
+      "captured_by": 0
+    },
+    {
+      "episode": 83,
+      "success": true,
+      "steps": 9,
+      "total_reward": 1.84,
+      "captured_by": 0
+    },
+    {
+      "episode": 84,
+      "success": true,
+      "steps": 1,
+      "total_reward": 2.0,
+      "captured_by": 1
+    },
+    {
+      "episode": 85,
+      "success": true,
+      "steps": 14,
+      "total_reward": 1.74,
+      "captured_by": 0
+    },
+    {
+      "episode": 86,
+      "success": true,
+      "steps": 6,
+      "total_reward": 1.9,
+      "captured_by": 0
+    },
+    {
+      "episode": 87,
+      "success": true,
+      "steps": 31,
+      "total_reward": 1.4,
+      "captured_by": 0
+    },
+    {
+      "episode": 88,
+      "success": true,
+      "steps": 8,
+      "total_reward": 1.8599999999999999,
+      "captured_by": 0
+    },
+    {
+      "episode": 89,
+      "success": true,
+      "steps": 6,
+      "total_reward": 1.9,
+      "captured_by": 0
+    },
+    {
+      "episode": 90,
+      "success": true,
+      "steps": 2,
+      "total_reward": 1.98,
+      "captured_by": 0
+    },
+    {
+      "episode": 91,
+      "success": true,
+      "steps": 11,
+      "total_reward": 1.8,
+      "captured_by": 0
+    },
+    {
+      "episode": 92,
+      "success": true,
+      "steps": 6,
+      "total_reward": 1.9,
+      "captured_by": 0
+    },
+    {
+      "episode": 93,
+      "success": true,
+      "steps": 3,
+      "total_reward": 1.96,
+      "captured_by": 0
+    },
+    {
+      "episode": 94,
+      "success": true,
+      "steps": 4,
+      "total_reward": 1.94,
+      "captured_by": 1
+    },
+    {
+      "episode": 95,
+      "success": true,
+      "steps": 9,
+      "total_reward": 1.84,
+      "captured_by": 0
+    },
+    {
+      "episode": 96,
+      "success": true,
+      "steps": 6,
+      "total_reward": 1.9,
+      "captured_by": 0
+    },
+    {
+      "episode": 97,
+      "success": true,
+      "steps": 7,
+      "total_reward": 1.88,
+      "captured_by": 0
+    },
+    {
+      "episode": 98,
+      "success": true,
+      "steps": 1,
+      "total_reward": 2.0,
+      "captured_by": 0
+    },
+    {
+      "episode": 99,
+      "success": true,
+      "steps": 3,
+      "total_reward": 1.96,
+      "captured_by": 0
+    }
+  ],
+  "summary": {
+    "total_episodes": 100,
+    "final_success_rate": 0.97,
+    "final_avg_steps": 10.742268041237113,
+    "final_avg_reward": 1.7210000000000003
+  }
+}
