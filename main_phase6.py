@@ -6,6 +6,7 @@ Generate publication-ready visualizations of experiment results.
 
 import sys
 import os
+from typing import List
 from experiments.analyze_results import (
     load_scenario_results, 
     compare_scenarios,
