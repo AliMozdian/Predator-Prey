@@ -5,7 +5,7 @@ Create animations of episodes for visualization and debugging.
 
 from __future__ import annotations
 import os
-from typing import List, Optional, Tuple
+from typing import List, Optional, Tuple, Dict
 import numpy as np
 import matplotlib.pyplot as plt
 import matplotlib.patches as patches
