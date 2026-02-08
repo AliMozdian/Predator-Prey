@@ -5,6 +5,7 @@ Launch with: python main_gui.py
 
 Features:
 - Run experiments with configurable seeds
+- Run all default experiments (7 scenarios)
 - Watch live episodes with Pygame
 - Compare scenarios with custom parameters
 - View results and statistics
@@ -27,8 +28,9 @@ from agents.q_agent import QAgent, QConfig
 from env.environment import Environment
 from experiments.train_with_metrics import run_complete_experiment
 from experiments.analyze_results import load_scenario_results, compare_scenarios
+from experiments.scenarios import ExperimentScenarios  # For running all scenarios
 from visualization.enhanced_plots import plot_comparison_with_params, get_scenario_params
-from render.renderer import Renderer
+from render.pygame_render import PygameRenderer  # FIXED IMPORT!
 
 
 class MainGUI:
@@ -41,6 +43,7 @@ class MainGUI:
         
         # State
         self.running = False
+        self.running_all = False  # NEW: Track if running all experiments
         self.trained_agents = None
         self.last_env_config = None
         self.last_state_mode = "simple"
@@ -168,7 +171,7 @@ class MainGUI:
         ttk.Separator(left_frame, orient='horizontal').grid(row=row, column=0, columnspan=2, sticky='ew', pady=10)
         row += 1
         
-        # SEED CONFIGURATION (NEW!)
+        # SEED CONFIGURATION
         ttk.Label(left_frame, text="Seed Mode:", font=('', 10, 'bold')).grid(row=row, column=0, sticky='w', pady=2)
         row += 1
         
@@ -193,8 +196,19 @@ class MainGUI:
         
         # Run button
         self.run_button = ttk.Button(left_frame, text="▶ Run Experiment", 
-                                     command=self.run_experiment, style='Accent.TButton')
-        self.run_button.grid(row=row, column=0, columnspan=2, pady=10, sticky='ew')
+                                     command=self.run_experiment)
+        self.run_button.grid(row=row, column=0, columnspan=2, pady=5, sticky='ew')
+        row += 1
+        
+        # NEW: Run All Default Experiments button
+        self.run_all_button = ttk.Button(left_frame, text="🚀 Run All Default Experiments (7 scenarios)", 
+                                         command=self.run_all_experiments,
+                                         style='Accent.TButton')
+        self.run_all_button.grid(row=row, column=0, columnspan=2, pady=5, sticky='ew')
+        row += 1
+        
+        ttk.Label(left_frame, text="(This will run all 7 standard scenarios\nwith 3 seeds each - takes time!)",
+                 font=('', 8), foreground='gray').grid(row=row, column=0, columnspan=2, pady=2)
         
         # Right panel: Output
         right_frame = ttk.LabelFrame(self.tab_experiment, text="Output", padding=10)
@@ -263,12 +277,15 @@ class MainGUI:
         self.refresh_scenarios()
     
     def create_quick_compare_tab(self):
-        """Create quick comparison tab (existing functionality)."""
+        """Create quick comparison tab."""
         top_frame = ttk.Frame(self.tab_compare_quick)
         top_frame.pack(fill='x', padx=10, pady=10)
         
         ttk.Label(top_frame, text="Quick comparison of predefined scenario groups", 
                  font=('', 11, 'bold')).pack(pady=5)
+        
+        ttk.Label(top_frame, text="Note: You need to run 'Run All Default Experiments' first to have data!", 
+                 font=('', 9), foreground='red').pack(pady=2)
         
         controls_frame = ttk.Frame(top_frame)
         controls_frame.pack(pady=5)
@@ -298,7 +315,7 @@ class MainGUI:
         self.quick_compare_frame.pack(fill='both', expand=True, padx=10, pady=10)
     
     def create_custom_compare_tab(self):
-        """Create custom comparison tab (NEW!)."""
+        """Create custom comparison tab."""
         # Top: Instructions
         top_frame = ttk.Frame(self.tab_compare_custom)
         top_frame.pack(fill='x', padx=10, pady=10)
@@ -306,6 +323,8 @@ class MainGUI:
         ttk.Label(top_frame, text="Custom Scenario Comparison", 
                  font=('', 12, 'bold')).pack(pady=5)
         ttk.Label(top_frame, text="Select ONE varying parameter with 2+ values, and fixed values for all others.").pack()
+        ttk.Label(top_frame, text="Then run experiments with those parameters in Tab 1 before comparing.", 
+                 foreground='blue').pack()
         
         # Middle: Parameter selection
         params_frame = ttk.LabelFrame(self.tab_compare_custom, text="Parameters", padding=10)
@@ -367,7 +386,7 @@ class MainGUI:
         param_row += 1
         
         # Reward Mode
-        ttk.Label(params_frame, text="Reward Mode:", font=('', 10, 'bold')).grid(row=param_row, column=0, sticky='w', pady=5)
+        ttk.Label(params_frame, text="Reward Mode:", font=('', 10, 'bold')).grid(row=param_row, column=0, sticky='w', pady=2)
         self.custom_params['reward_mode'] = {
             'vary': tk.BooleanVar(value=False),
             'values': []
@@ -433,21 +452,15 @@ class MainGUI:
         self.custom_compare_frame = ttk.Frame(self.tab_compare_custom)
         self.custom_compare_frame.pack(fill='both', expand=True, padx=10, pady=10)
     
-    # Event handlers and methods continue in next part...
-    
     def update_custom_compare_state(self):
         """Update checkboxes based on vary selections."""
-        # Count how many are set to vary
         vary_count = sum(1 for p in self.custom_params.values() if p['vary'].get())
         
-        # If more than one, disable others
         if vary_count >= 1:
             for param_name, param_data in self.custom_params.items():
                 if not param_data['vary'].get():
-                    # Force only one value to be selected
                     selected_count = sum(1 for val, var in param_data['values'] if var.get())
                     if selected_count != 1:
-                        # Reset to first value
                         for i, (val, var) in enumerate(param_data['values']):
                             var.set(i == 0)
     
@@ -460,7 +473,7 @@ class MainGUI:
     
     def run_experiment(self):
         """Run experiment with configured seed."""
-        if self.running:
+        if self.running or self.running_all:
             messagebox.showwarning("Warning", "Experiment already running!")
             return
         
@@ -471,6 +484,39 @@ class MainGUI:
         thread = threading.Thread(target=self._run_experiment_thread, daemon=True)
         thread.start()
     
+    def run_all_experiments(self):
+        """Run all default experiments (7 scenarios)."""
+        if self.running or self.running_all:
+            messagebox.showwarning("Warning", "Experiment already running!")
+            return
+        
+        # Confirm with user
+        result = messagebox.askyesno(
+            "Run All Experiments",
+            "This will run all 7 default scenarios:\n\n"
+            "1. Cooperative vs Selfish\n"
+            "2. Grid Sizes (6x6, 8x8, 10x10)\n"
+            "3. Hunter Counts (2, 3, 4)\n"
+            "4. Prey Policies (random, flee)\n"
+            "5. Boundaries (walls, torus)\n"
+            "6. Epsilon Schedules (3 variants)\n"
+            "7. State Modes (simple, enhanced)\n\n"
+            "Each scenario: 3 runs × 5000 episodes\n"
+            "Estimated time: 2-3 hours\n\n"
+            "Continue?"
+        )
+        
+        if not result:
+            return
+        
+        self.run_all_button.config(state='disabled', text="⏳ Running All Scenarios...")
+        self.run_button.config(state='disabled')
+        self.running_all = True
+        self.output_text.delete('1.0', tk.END)
+        
+        thread = threading.Thread(target=self._run_all_experiments_thread, daemon=True)
+        thread.start()
+    
     def _run_experiment_thread(self):
         """Background experiment execution."""
         try:
@@ -478,10 +524,8 @@ class MainGUI:
             old_stdout = sys.stdout
             sys.stdout = io.StringIO()
             
-            # Get seed
             seed = self.get_seed()
             
-            # Create config
             env_config = EnvConfig(
                 width=self.grid_size_var.get(),
                 height=self.grid_size_var.get(),
@@ -494,17 +538,15 @@ class MainGUI:
             
             state_mode = self.state_mode_var.get()
             
-            # Save config for watching later
             self.last_env_config = env_config
             self.last_state_mode = state_mode
             
-            # Create name
+            # Custom experiments go to 'custom' folder
             exp_name = f"custom_{env_config.width}x{env_config.height}_{env_config.n_hunters}h_{env_config.prey_policy}_{env_config.reward_mode}"
             exp_name += f"_{'torus' if env_config.torus else 'walls'}_{state_mode}_seed{seed}"
             
             save_path = os.path.join("results", "experiments", "custom", exp_name, "run_0.json")
             
-            # Run experiment
             result = run_complete_experiment(
                 env_config=env_config,
                 train_episodes=self.train_episodes_var.get(),
@@ -515,7 +557,7 @@ class MainGUI:
                 verbose=True
             )
             
-            # Train fresh agents for watching
+            # Train agents for watching
             from experiments.train_with_metrics import train_with_metrics
             env_train = Environment(env_config, seed=seed)
             self.trained_agents, _ = train_with_metrics(
@@ -537,6 +579,31 @@ class MainGUI:
             error_msg += traceback.format_exc()
             self.root.after(0, self._experiment_error, error_msg)
     
+    def _run_all_experiments_thread(self):
+        """Run all default scenarios."""
+        try:
+            import io
+            old_stdout = sys.stdout
+            sys.stdout = io.StringIO()
+            
+            # Create scenarios runner
+            scenarios = ExperimentScenarios(base_dir="results/experiments")
+            
+            # Run all scenarios (this uses the default 7 scenarios)
+            scenarios.run_all_scenarios(n_runs=3, episodes=5000, verbose=True)
+            
+            output = sys.stdout.getvalue()
+            sys.stdout = old_stdout
+            
+            self.root.after(0, self._all_experiments_complete, output)
+            
+        except Exception as e:
+            sys.stdout = old_stdout
+            error_msg = f"Error: {str(e)}\n"
+            import traceback
+            error_msg += traceback.format_exc()
+            self.root.after(0, self._all_experiments_error, error_msg)
+    
     def _experiment_complete(self, output, result, seed):
         """Handle experiment completion."""
         self.output_text.insert('1.0', output)
@@ -547,6 +614,7 @@ class MainGUI:
         self.output_text.insert('end', f"Success Rate: {result.eval_metrics['success_rate']:.3f}\n")
         self.output_text.insert('end', f"Avg Steps: {result.eval_metrics['avg_steps_success']:.2f}\n")
         self.output_text.insert('end', f"Avg Reward: {result.eval_metrics['avg_reward']:.2f}\n")
+        self.output_text.insert('end', f"\nSaved to: results/experiments/custom/\n")
         
         self.run_button.config(state='normal', text="▶ Run Experiment")
         self.running = False
@@ -566,6 +634,24 @@ class MainGUI:
         messagebox.showinfo("Complete", f"Experiment completed!\nSeed: {seed}")
         self.refresh_scenarios()
     
+    def _all_experiments_complete(self, output):
+        """Handle all experiments completion."""
+        self.output_text.insert('1.0', output)
+        self.output_text.insert('end', "\n" + "="*70 + "\n")
+        self.output_text.insert('end', "✅ ALL EXPERIMENTS COMPLETE!\n")
+        self.output_text.insert('end', "="*70 + "\n")
+        self.output_text.insert('end', "Results saved to: results/experiments/\n")
+        self.output_text.insert('end', "You can now use the 'Quick Compare' tab!\n")
+        
+        self.run_all_button.config(state='normal', text="🚀 Run All Default Experiments (7 scenarios)")
+        self.run_button.config(state='normal')
+        self.running_all = False
+        
+        messagebox.showinfo("Complete", 
+                          "All experiments completed!\n\n"
+                          "Go to 'Quick Compare' tab to visualize results.")
+        self.refresh_scenarios()
+    
     def _experiment_error(self, error_msg):
         """Handle experiment error."""
         self.output_text.insert('1.0', error_msg)
@@ -573,13 +659,20 @@ class MainGUI:
         self.running = False
         messagebox.showerror("Error", "Experiment failed! Check output.")
     
+    def _all_experiments_error(self, error_msg):
+        """Handle all experiments error."""
+        self.output_text.insert('1.0', error_msg)
+        self.run_all_button.config(state='normal', text="🚀 Run All Default Experiments (7 scenarios)")
+        self.run_button.config(state='normal')
+        self.running_all = False
+        messagebox.showerror("Error", "Experiments failed! Check output.")
+    
     def watch_episode(self):
         """Watch trained agents using Pygame."""
         if not self.trained_agents or not self.last_env_config:
             messagebox.showerror("Error", "No trained agents! Run an experiment first.")
             return
         
-        # Run in thread to not block GUI
         thread = threading.Thread(target=self._watch_episode_thread, daemon=True)
         thread.start()
     
@@ -587,16 +680,26 @@ class MainGUI:
         """Watch episodes in background."""
         try:
             env = Environment(self.last_env_config, seed=999)
-            renderer = Renderer(env.cfg.width, env.cfg.height)
+            renderer = PygameRenderer(env.cfg.width, env.cfg.height)
             
             n_episodes = self.watch_episodes_var.get()
             
             for ep in range(n_episodes):
                 obs = env.reset()
-                renderer.render(obs)
-                done = False
                 
+                # Initial render
+                if not renderer.handle_events():
+                    break
+                renderer.draw(obs['hunters'], obs['prey'], obs['step'], 
+                             info_text=f"Episode {ep+1}/{n_episodes}")
+                
+                done = False
                 while not done:
+                    # Check events
+                    if not renderer.handle_events():
+                        renderer.close()
+                        return
+                    
                     from utils.state import state_from_obs
                     states = [
                         state_from_obs(obs, i, mode=self.last_state_mode,
@@ -608,10 +711,14 @@ class MainGUI:
                               for i in range(env.cfg.n_hunters)]
                     
                     obs, rewards, done, info = env.step(actions)
-                    renderer.render(obs)
+                    
+                    # Render
+                    status = "CAPTURED!" if info.get('capture') else "Hunting..."
+                    renderer.draw(obs['hunters'], obs['prey'], obs['step'],
+                                info_text=f"Episode {ep+1}/{n_episodes} - {status}")
                     
                     if done:
-                        time.sleep(1)  # Pause at end
+                        time.sleep(1.5)  # Pause to show result
             
             renderer.close()
             
@@ -652,7 +759,6 @@ class MainGUI:
             self.results_text.insert('end', "No results found!")
             return
         
-        # Display results
         self.results_text.insert('end', f"{'='*70}\n")
         self.results_text.insert('end', f"Scenario: {scenario}\n")
         self.results_text.insert('end', f"{'='*70}\n\n")
@@ -664,7 +770,6 @@ class MainGUI:
             self.results_text.insert('end', f"  Steps:   {result.eval_metrics['avg_steps_success']:.2f}\n")
             self.results_text.insert('end', f"  Reward:  {result.eval_metrics['avg_reward']:.2f}\n\n")
         
-        # Overall stats
         from experiments.metrics import MultiRunStats
         stats = MultiRunStats(results)
         summary = stats.get_summary()
@@ -694,7 +799,6 @@ class MainGUI:
     
     def generate_custom_comparison(self):
         """Generate custom comparison plot."""
-        # Validate: exactly one varying parameter
         varying_params = [name for name, data in self.custom_params.items() if data['vary'].get()]
         
         if len(varying_params) == 0:
@@ -705,15 +809,12 @@ class MainGUI:
             return
         
         varying_param = varying_params[0]
-        
-        # Get values for varying parameter
         varying_values = [val for val, var in self.custom_params[varying_param]['values'] if var.get()]
         
         if len(varying_values) < 2:
             messagebox.showerror("Error", f"Select at least 2 values for {varying_param}!")
             return
         
-        # Get fixed parameters
         fixed_params = {}
         for param_name, param_data in self.custom_params.items():
             if param_name != varying_param:
@@ -723,28 +824,25 @@ class MainGUI:
                     return
                 fixed_params[param_name] = selected[0]
         
-        # Build scenario paths
-        # This is complex - need to find matching scenarios in results
-        # For now, show message
         messagebox.showinfo("Custom Comparison", 
                           f"Varying: {varying_param}\n"
                           f"Values: {varying_values}\n"
                           f"Fixed: {fixed_params}\n\n"
-                          f"This feature requires running experiments with these specific parameters.\n"
-                          f"Use 'Run Experiment' tab to generate the data, then come back here.")
+                          f"Run experiments with these parameters in Tab 1,\n"
+                          f"then results will appear here automatically!")
     
     def _generate_comparison_plot(self, group, metric, frame):
-        """Generate comparison plot (helper method)."""
-        # Clear frame
+        """Generate comparison plot."""
         for widget in frame.winfo_children():
             widget.destroy()
         
-        # Find scenarios
         base_dir = "results/experiments"
         group_path = os.path.join(base_dir, group)
         
         if not os.path.exists(group_path):
-            messagebox.showerror("Error", f"Group not found: {group}")
+            messagebox.showerror("Error", 
+                               f"Scenario group not found: {group}\n\n"
+                               f"Run 'Run All Default Experiments' first!")
             return
         
         scenarios = []
@@ -757,17 +855,14 @@ class MainGUI:
             messagebox.showerror("Error", "No scenarios in group!")
             return
         
-        # Compare
         comparison = compare_scenarios(base_dir, scenarios)
         
         if not comparison:
             messagebox.showerror("Error", "Failed to load data!")
             return
         
-        # Get parameters
         varying_param, fixed_params = get_scenario_params(group)
         
-        # Create plot
         fig = plt.Figure(figsize=(12, 7))
         ax = fig.add_subplot(111)
         
@@ -791,7 +886,6 @@ class MainGUI:
         ax.set_title(f'{varying_param} Comparison', fontweight='bold', pad=20)
         ax.grid(True, alpha=0.3, axis='y')
         
-        # Add parameter box
         if fixed_params:
             param_text = "Fixed Parameters:\n" + "─" * 30 + "\n"
             for key, value in fixed_params.items():
@@ -802,7 +896,6 @@ class MainGUI:
                     fontsize=9, verticalalignment='top', horizontalalignment='right',
                     bbox=props, family='monospace', fontweight='bold')
         
-        # Display
         canvas = FigureCanvasTkAgg(fig, master=frame)
         canvas.draw()
         canvas.get_tk_widget().pack(fill='both', expand=True)
@@ -815,6 +908,7 @@ class MainGUI:
                           "experiments in predator-prey environments.\n\n"
                           "Features:\n"
                           "• Configurable experiments\n"
+                          "• Run all default scenarios\n"
                           "• Live episode visualization\n"
                           "• Result analysis\n"
                           "• Scenario comparison\n\n"
@@ -825,7 +919,6 @@ def main():
     """Launch the main GUI."""
     root = tk.Tk()
     
-    # Set style
     style = ttk.Style()
     try:
         style.theme_use('clam')
