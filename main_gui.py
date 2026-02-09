@@ -277,15 +277,15 @@ class MainGUI:
         self.refresh_scenarios()
     
     def create_quick_compare_tab(self):
-        """Create quick comparison tab."""
+        """Create quick comparison tab with scrollable plot area."""
         top_frame = ttk.Frame(self.tab_compare_quick)
         top_frame.pack(fill='x', padx=10, pady=10)
         
         ttk.Label(top_frame, text="Quick comparison of predefined scenario groups", 
-                 font=('', 11, 'bold')).pack(pady=5)
+                font=('', 11, 'bold')).pack(pady=5)
         
         ttk.Label(top_frame, text="Note: You need to run 'Run All Default Experiments' first to have data!", 
-                 font=('', 9), foreground='red').pack(pady=2)
+                font=('', 9), foreground='red').pack(pady=2)
         
         controls_frame = ttk.Frame(top_frame)
         controls_frame.pack(pady=5)
@@ -309,22 +309,43 @@ class MainGUI:
                     values=["success_rate", "avg_steps_success", "avg_reward"]).pack(side='left', padx=5)
         
         ttk.Button(controls_frame, text="📊 Generate Plot", 
-                  command=self.generate_quick_comparison).pack(side='left', padx=10)
+                command=self.generate_quick_comparison).pack(side='left', padx=10)
         
-        self.quick_compare_frame = ttk.Frame(self.tab_compare_quick)
-        self.quick_compare_frame.pack(fill='both', expand=True, padx=10, pady=10)
+        # FIXED: Add scrollable canvas for plot
+        plot_container = ttk.Frame(self.tab_compare_quick)
+        plot_container.pack(fill='both', expand=True, padx=10, pady=10)
+        
+        # Create canvas and scrollbars
+        self.quick_canvas = tk.Canvas(plot_container, bg='white')
+        v_scroll = ttk.Scrollbar(plot_container, orient='vertical', command=self.quick_canvas.yview)
+        h_scroll = ttk.Scrollbar(plot_container, orient='horizontal', command=self.quick_canvas.xview)
+        
+        self.quick_canvas.configure(yscrollcommand=v_scroll.set, xscrollcommand=h_scroll.set)
+        
+        # Pack scrollbars and canvas
+        v_scroll.pack(side='right', fill='y')
+        h_scroll.pack(side='bottom', fill='x')
+        self.quick_canvas.pack(side='left', fill='both', expand=True)
+        
+        # Frame inside canvas for plot
+        self.quick_compare_frame = ttk.Frame(self.quick_canvas)
+        self.quick_canvas_window = self.quick_canvas.create_window((0, 0), window=self.quick_compare_frame, anchor='nw')
+        
+        # Bind resize event
+        self.quick_compare_frame.bind('<Configure>', 
+                                    lambda e: self.quick_canvas.configure(scrollregion=self.quick_canvas.bbox('all')))
     
     def create_custom_compare_tab(self):
-        """Create custom comparison tab."""
+        """Create custom comparison tab with scrollable plot area."""
         # Top: Instructions
         top_frame = ttk.Frame(self.tab_compare_custom)
         top_frame.pack(fill='x', padx=10, pady=10)
         
         ttk.Label(top_frame, text="Custom Scenario Comparison", 
-                 font=('', 12, 'bold')).pack(pady=5)
+                font=('', 12, 'bold')).pack(pady=5)
         ttk.Label(top_frame, text="Select ONE varying parameter with 2+ values, and fixed values for all others.").pack()
         ttk.Label(top_frame, text="Then run experiments with those parameters in Tab 1 before comparing.", 
-                 foreground='blue').pack()
+                foreground='blue').pack()
         
         # Middle: Parameter selection
         params_frame = ttk.LabelFrame(self.tab_compare_custom, text="Parameters", padding=10)
@@ -341,7 +362,7 @@ class MainGUI:
             'values': []
         }
         ttk.Checkbutton(params_frame, text="Vary", variable=self.custom_params['grid_size']['vary'],
-                       command=self.update_custom_compare_state).grid(row=param_row, column=1, pady=5)
+                    command=self.update_custom_compare_state).grid(row=param_row, column=1, pady=5)
         
         grid_frame = ttk.Frame(params_frame)
         grid_frame.grid(row=param_row, column=2, sticky='w', pady=5)
@@ -358,7 +379,7 @@ class MainGUI:
             'values': []
         }
         ttk.Checkbutton(params_frame, text="Vary", variable=self.custom_params['hunters']['vary'],
-                       command=self.update_custom_compare_state).grid(row=param_row, column=1, pady=5)
+                    command=self.update_custom_compare_state).grid(row=param_row, column=1, pady=5)
         
         hunters_frame = ttk.Frame(params_frame)
         hunters_frame.grid(row=param_row, column=2, sticky='w', pady=5)
@@ -375,7 +396,7 @@ class MainGUI:
             'values': []
         }
         ttk.Checkbutton(params_frame, text="Vary", variable=self.custom_params['prey_policy']['vary'],
-                       command=self.update_custom_compare_state).grid(row=param_row, column=1, pady=5)
+                    command=self.update_custom_compare_state).grid(row=param_row, column=1, pady=5)
         
         prey_frame = ttk.Frame(params_frame)
         prey_frame.grid(row=param_row, column=2, sticky='w', pady=5)
@@ -392,7 +413,7 @@ class MainGUI:
             'values': []
         }
         ttk.Checkbutton(params_frame, text="Vary", variable=self.custom_params['reward_mode']['vary'],
-                       command=self.update_custom_compare_state).grid(row=param_row, column=1, pady=5)
+                    command=self.update_custom_compare_state).grid(row=param_row, column=1, pady=5)
         
         reward_frame = ttk.Frame(params_frame)
         reward_frame.grid(row=param_row, column=2, sticky='w', pady=5)
@@ -409,7 +430,7 @@ class MainGUI:
             'values': []
         }
         ttk.Checkbutton(params_frame, text="Vary", variable=self.custom_params['boundary']['vary'],
-                       command=self.update_custom_compare_state).grid(row=param_row, column=1, pady=5)
+                    command=self.update_custom_compare_state).grid(row=param_row, column=1, pady=5)
         
         boundary_frame = ttk.Frame(params_frame)
         boundary_frame.grid(row=param_row, column=2, sticky='w', pady=5)
@@ -426,7 +447,7 @@ class MainGUI:
             'values': []
         }
         ttk.Checkbutton(params_frame, text="Vary", variable=self.custom_params['state_mode']['vary'],
-                       command=self.update_custom_compare_state).grid(row=param_row, column=1, pady=5)
+                    command=self.update_custom_compare_state).grid(row=param_row, column=1, pady=5)
         
         state_frame = ttk.Frame(params_frame)
         state_frame.grid(row=param_row, column=2, sticky='w', pady=5)
@@ -446,11 +467,31 @@ class MainGUI:
                     values=["success_rate", "avg_steps_success", "avg_reward"]).pack(side='left', padx=5)
         
         ttk.Button(btn_frame, text="📊 Generate Custom Comparison", 
-                  command=self.generate_custom_comparison).pack(side='left', padx=10)
+                command=self.generate_custom_comparison).pack(side='left', padx=10)
         
-        # Plot area
-        self.custom_compare_frame = ttk.Frame(self.tab_compare_custom)
-        self.custom_compare_frame.pack(fill='both', expand=True, padx=10, pady=10)
+        # FIXED: Add scrollable canvas for plot
+        plot_container = ttk.Frame(self.tab_compare_custom)
+        plot_container.pack(fill='both', expand=True, padx=10, pady=10)
+        
+        # Create canvas and scrollbars
+        self.custom_canvas = tk.Canvas(plot_container, bg='white')
+        v_scroll = ttk.Scrollbar(plot_container, orient='vertical', command=self.custom_canvas.yview)
+        h_scroll = ttk.Scrollbar(plot_container, orient='horizontal', command=self.custom_canvas.xview)
+        
+        self.custom_canvas.configure(yscrollcommand=v_scroll.set, xscrollcommand=h_scroll.set)
+        
+        # Pack scrollbars and canvas
+        v_scroll.pack(side='right', fill='y')
+        h_scroll.pack(side='bottom', fill='x')
+        self.custom_canvas.pack(side='left', fill='both', expand=True)
+        
+        # Frame inside canvas for plot
+        self.custom_compare_frame = ttk.Frame(self.custom_canvas)
+        self.custom_canvas_window = self.custom_canvas.create_window((0, 0), window=self.custom_compare_frame, anchor='nw')
+        
+        # Bind resize event
+        self.custom_compare_frame.bind('<Configure>', 
+                                    lambda e: self.custom_canvas.configure(scrollregion=self.custom_canvas.bbox('all')))
     
     def update_custom_compare_state(self):
         """Update checkboxes based on vary selections."""
