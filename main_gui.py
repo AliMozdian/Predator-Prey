@@ -798,7 +798,7 @@ class MainGUI:
         self._generate_comparison_plot(group, self.quick_metric_var.get(), self.quick_compare_frame)
     
     def generate_custom_comparison(self):
-        """Generate custom comparison plot."""
+        """Generate custom comparison plot - ACTUALLY WORKS NOW!"""
         varying_params = [name for name, data in self.custom_params.items() if data['vary'].get()]
         
         if len(varying_params) == 0:
@@ -815,6 +815,7 @@ class MainGUI:
             messagebox.showerror("Error", f"Select at least 2 values for {varying_param}!")
             return
         
+        # Get fixed parameters
         fixed_params = {}
         for param_name, param_data in self.custom_params.items():
             if param_name != varying_param:
@@ -824,12 +825,207 @@ class MainGUI:
                     return
                 fixed_params[param_name] = selected[0]
         
-        messagebox.showinfo("Custom Comparison", 
-                          f"Varying: {varying_param}\n"
-                          f"Values: {varying_values}\n"
-                          f"Fixed: {fixed_params}\n\n"
-                          f"Run experiments with these parameters in Tab 1,\n"
-                          f"then results will appear here automatically!")
+        # NOW ACTUALLY SEARCH FOR MATCHING EXPERIMENTS!
+        base_dir = "results/experiments"
+        
+        # Search in both custom and default folders
+        all_scenarios = []
+        
+        if os.path.exists(base_dir):
+            for root, dirs, files in os.walk(base_dir):
+                has_results = any(f.endswith("_config.json") for f in files)
+                if has_results:
+                    rel_path = os.path.relpath(root, base_dir)
+                    all_scenarios.append(rel_path)
+        
+        if not all_scenarios:
+            messagebox.showerror("Error", 
+                            "No experiments found!\n\n"
+                            "Run some experiments first in Tab 1.")
+            return
+        
+        # Filter scenarios that match our parameters
+        matching_scenarios = []
+        
+        for scenario_path in all_scenarios:
+            # Load one result to check config
+            full_path = os.path.join(base_dir, scenario_path)
+            results = load_scenario_results(full_path)
+            
+            if not results:
+                continue
+            
+            # Check if this scenario matches our fixed parameters
+            config = results[0].config
+            
+            # Build match criteria
+            matches = True
+            varying_value = None
+            
+            # Check grid size
+            if 'grid_size' != varying_param:
+                if config['width'] != fixed_params['grid_size']:
+                    matches = False
+            else:
+                varying_value = config['width']
+            
+            # Check hunters
+            if 'hunters' != varying_param:
+                if config['n_hunters'] != fixed_params['hunters']:
+                    matches = False
+            else:
+                varying_value = config['n_hunters']
+            
+            # Check prey policy
+            if 'prey_policy' != varying_param:
+                if config['prey_policy'] != fixed_params['prey_policy']:
+                    matches = False
+            else:
+                varying_value = config['prey_policy']
+            
+            # Check reward mode
+            if 'reward_mode' != varying_param:
+                if config['reward_mode'] != fixed_params['reward_mode']:
+                    matches = False
+            else:
+                varying_value = config['reward_mode']
+            
+            # Check boundary
+            if 'boundary' != varying_param:
+                expected_torus = (fixed_params['boundary'] == 'torus')
+                if config['torus'] != expected_torus:
+                    matches = False
+            else:
+                varying_value = 'torus' if config['torus'] else 'walls'
+            
+            # Check state mode (if present in config)
+            # Note: state_mode might not be in config for older experiments
+            # We'll skip this check for now
+            
+            if matches and varying_value in varying_values:
+                matching_scenarios.append((scenario_path, varying_value))
+        
+        if not matching_scenarios:
+            # Build helpful error message
+            fixed_str = ", ".join([f"{k}={v}" for k, v in fixed_params.items()])
+            messagebox.showerror("No Matching Experiments", 
+                            f"No experiments found matching:\n\n"
+                            f"Varying: {varying_param}\n"
+                            f"Fixed: {fixed_str}\n\n"
+                            f"Run experiments with these parameters in Tab 1:\n"
+                            f"1. Set parameters to match fixed values\n"
+                            f"2. Run experiment for each value of {varying_param}\n"
+                            f"3. Come back here to compare!")
+            return
+        
+        # Check if we have at least 2 different values
+        unique_values = set(v for _, v in matching_scenarios)
+        if len(unique_values) < 2:
+            messagebox.showerror("Error", 
+                            f"Found experiments but only for: {unique_values}\n\n"
+                            f"Need experiments for at least 2 values of {varying_param}")
+            return
+        
+        # Group by varying value
+        grouped = {}
+        for scenario_path, value in matching_scenarios:
+            if value not in grouped:
+                grouped[value] = []
+            grouped[value].append(scenario_path)
+        
+        # For comparison, we need to aggregate results for each varying value
+        # Load and combine results
+        comparison_data = {}
+        
+        for value, scenario_paths in grouped.items():
+            # Combine all results for this value
+            all_results = []
+            for scenario_path in scenario_paths:
+                full_path = os.path.join(base_dir, scenario_path)
+                results = load_scenario_results(full_path)
+                all_results.extend(results)
+            
+            if all_results:
+                # Calculate stats
+                from experiments.metrics import MultiRunStats
+                stats = MultiRunStats(all_results)
+                summary = stats.get_summary()
+                
+                # Use value as key
+                comparison_data[str(value)] = summary
+        
+        if not comparison_data:
+            messagebox.showerror("Error", "Failed to load comparison data!")
+            return
+        
+        # NOW GENERATE THE PLOT!
+        self._generate_custom_comparison_plot(
+            comparison_data,
+            self.custom_metric_var.get(),
+            varying_param,
+            fixed_params,
+            self.custom_compare_frame
+        )
+    
+    def _generate_custom_comparison_plot(self, comparison, metric, varying_param, fixed_params, frame):
+        """Generate the actual custom comparison plot."""
+        # Clear frame
+        for widget in frame.winfo_children():
+            widget.destroy()
+        
+        # Create plot
+        fig = plt.Figure(figsize=(12, 7))
+        ax = fig.add_subplot(111)
+        
+        scenario_names = list(comparison.keys())
+        means = [comparison[s][metric]['mean'] for s in scenario_names]
+        stds = [comparison[s][metric]['std'] for s in scenario_names]
+        
+        x = range(len(scenario_names))
+        ax.bar(x, means, yerr=stds, capsize=5, color='#e74c3c', alpha=0.7, edgecolor='black', linewidth=1.5)
+        
+        ax.set_xticks(x)
+        labels = [str(s).replace('_', ' ').title() for s in scenario_names]
+        ax.set_xticklabels(labels, rotation=45, ha='right')
+        
+        metric_labels = {
+            'success_rate': 'Success Rate',
+            'avg_steps_success': 'Average Steps',
+            'avg_reward': 'Average Reward'
+        }
+        ax.set_ylabel(metric_labels.get(metric, metric), fontsize=12, fontweight='bold')
+        ax.set_title(f'Custom Comparison: {varying_param.replace("_", " ").title()}', 
+                    fontsize=14, fontweight='bold', pad=20)
+        ax.grid(True, alpha=0.3, axis='y')
+        
+        # Add parameter box
+        if fixed_params:
+            param_text = "Fixed Parameters:\n" + "─" * 30 + "\n"
+            for key, value in fixed_params.items():
+                param_text += f"{key.replace('_', ' ').title()}: {value}\n"
+            
+            props = dict(boxstyle='round,pad=0.8', facecolor='lightgreen', alpha=0.8, 
+                        edgecolor='black', linewidth=2)
+            ax.text(0.98, 0.98, param_text.strip(), transform=ax.transAxes,
+                    fontsize=10, verticalalignment='top', horizontalalignment='right',
+                    bbox=props, family='monospace', fontweight='bold')
+        
+        # Add count info
+        total_runs = sum(comparison[s]['n_runs'] for s in scenario_names)
+        ax.text(0.02, 0.02, f"Total runs analyzed: {total_runs}", 
+            transform=ax.transAxes, fontsize=9, style='italic')
+        
+        plt.tight_layout()
+        
+        # Display
+        canvas = FigureCanvasTkAgg(fig, master=frame)
+        canvas.draw()
+        canvas.get_tk_widget().pack(fill='both', expand=True)
+        
+        messagebox.showinfo("Success", 
+                        f"Custom comparison generated!\n\n"
+                        f"Comparing {len(scenario_names)} values of {varying_param}\n"
+                        f"Total runs: {total_runs}")
     
     def _generate_comparison_plot(self, group, metric, frame):
         """Generate comparison plot."""
